@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   ChevronDown,
@@ -72,7 +72,7 @@ function PanHistoryRow({ item, onUpdateNote, onArchive, onCopied }: HistoryRowPr
   };
 
   return (
-    <div className="flex flex-col gap-2 border-b border-neutral-100 px-4 py-2.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-3 hover:bg-neutral-50/70 dark:border-neutral-800/70 dark:hover:bg-neutral-800/30">
+    <div className="anim-row flex flex-col gap-2 border-b border-neutral-100 px-4 py-2.5 transition-colors last:border-b-0 sm:flex-row sm:items-center sm:gap-3 hover:bg-neutral-50/70 dark:border-neutral-800/70 dark:hover:bg-neutral-800/30">
       <div className="flex items-center justify-between gap-2 sm:w-44 sm:shrink-0">
         <span className="font-mono text-[13px] font-medium tracking-wider text-neutral-900 dark:text-neutral-100">
           {item.pan_number}
@@ -96,7 +96,7 @@ function PanHistoryRow({ item, onUpdateNote, onArchive, onCopied }: HistoryRowPr
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
           placeholder="Add note..."
-          className="h-7 w-full rounded-md border border-transparent bg-transparent px-2 pr-14 text-xs text-neutral-700 placeholder:text-neutral-400 hover:bg-neutral-100/70 focus:border-neutral-300 focus:bg-white focus:outline-none dark:text-neutral-300 dark:placeholder:text-neutral-600 dark:hover:bg-neutral-800/50 dark:focus:border-neutral-700 dark:focus:bg-neutral-950"
+          className="h-7 w-full rounded-md border border-transparent bg-transparent px-2 pr-14 text-xs text-neutral-700 placeholder:text-neutral-400 transition-colors hover:bg-neutral-100/70 focus:border-neutral-300 focus:bg-white focus:outline-none dark:text-neutral-200 dark:placeholder:text-neutral-500 dark:hover:bg-neutral-800/50 dark:focus:border-neutral-600 dark:focus:bg-neutral-950"
         />
         {(saving || saved) && (
           <span
@@ -140,9 +140,29 @@ export function PanSection({
   onCopied,
 }: PanSectionProps) {
   const [fifthChar, setFifthChar] = useState('');
+  const [fifthOpen, setFifthOpen] = useState(false);
+  const fifthMenuRef = useRef<HTMLDivElement>(null);
   const [activeNote, setActiveNote] = useState('');
   const [savingActive, setSavingActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!fifthOpen) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (fifthMenuRef.current && !fifthMenuRef.current.contains(event.target as Node)) {
+        setFifthOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFifthOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [fifthOpen]);
 
   useEffect(() => {
     setActiveNote(activePan?.note ?? '');
@@ -187,7 +207,7 @@ export function PanSection({
   return (
     <div className="space-y-4">
       {/* PAN Generator */}
-      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="anim-enter anim-delay-1 card-surface relative z-20 rounded-xl border border-neutral-200 bg-white p-5 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -197,28 +217,66 @@ export function PanSection({
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <select
-                value={fifthChar}
-                onChange={(e) => setFifthChar(e.target.value)}
+            <div ref={fifthMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setFifthOpen((open) => !open)}
                 aria-label="5th character"
-                className="h-8 appearance-none rounded-md border border-neutral-200 bg-white pl-2.5 pr-7 font-mono text-xs leading-none text-neutral-700 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 cursor-pointer"
+                aria-expanded={fifthOpen}
+                className="pressable inline-flex h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 font-mono text-xs text-neutral-700 hover:bg-neutral-50 focus:border-neutral-400 focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:bg-neutral-900 dark:focus:border-neutral-600 cursor-pointer"
               >
-                <option value="">5th: Any</option>
-                {ALPHABET.map((ch) => (
-                  <option key={ch} value={ch}>
-                    5th: {ch}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+                <span>5th: {fifthChar || 'Any'}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-150 ${
+                    fifthOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {fifthOpen && (
+                <div className="anim-row absolute right-0 top-9 z-20 w-44 rounded-lg border border-neutral-200 bg-white p-1.5 shadow-md dark:border-neutral-800 dark:bg-neutral-900">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFifthChar('');
+                      setFifthOpen(false);
+                    }}
+                    className={`mb-1 flex h-7 w-full items-center justify-between rounded px-2 font-mono text-xs transition-colors cursor-pointer ${
+                      fifthChar === ''
+                        ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
+                        : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                    }`}
+                  >
+                    <span>Any (Random)</span>
+                  </button>
+                  <div className="grid grid-cols-6 gap-0.5">
+                    {ALPHABET.map((ch) => (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => {
+                          setFifthChar(ch);
+                          setFifthOpen(false);
+                        }}
+                        className={`flex h-6 items-center justify-center rounded font-mono text-[11px] transition-colors cursor-pointer ${
+                          fifthChar === ch
+                            ? 'bg-neutral-900 font-medium text-white dark:bg-neutral-100 dark:text-neutral-900'
+                            : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                        }`}
+                      >
+                        {ch}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => onGeneratePan(fifthChar || undefined, '')}
               disabled={generating}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
+              className="pressable inline-flex h-8 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
             >
               {generating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -232,7 +290,10 @@ export function PanSection({
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 sm:min-w-[260px] dark:border-neutral-800 dark:bg-neutral-950">
-            <span className="font-mono text-xl font-semibold tracking-[0.14em] text-neutral-950 dark:text-neutral-50">
+            <span
+              key={activePan?.pan_number ?? 'empty'}
+              className="anim-value font-mono text-xl font-semibold tracking-[0.14em] text-neutral-950 dark:text-neutral-50"
+            >
               {activePan ? activePan.pan_number : '----------'}
             </span>
             <CopyButton
@@ -255,7 +316,7 @@ export function PanSection({
                 if (e.key === 'Enter') e.currentTarget.blur();
               }}
               placeholder="Note"
-              className="h-[52px] w-full rounded-lg border border-neutral-200 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none disabled:bg-neutral-50 disabled:text-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:placeholder:text-neutral-600 dark:disabled:bg-neutral-950/60"
+              className="h-[52px] w-full rounded-lg border border-neutral-200 bg-white px-3 text-xs text-neutral-800 placeholder:text-neutral-400 transition-colors focus:border-neutral-400 focus:outline-none disabled:bg-neutral-50 disabled:text-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-600 dark:disabled:bg-neutral-950/60"
             />
             {activePan && activeNote.trim() !== activePan.note && (
               <button
@@ -272,7 +333,7 @@ export function PanSection({
       </section>
 
       {/* History */}
-      <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="anim-enter anim-delay-2 card-surface overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-col gap-2.5 border-b border-neutral-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -291,7 +352,7 @@ export function PanSection({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search..."
-                className="h-7 w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-neutral-400 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:placeholder:text-neutral-600"
+                className="h-7 w-full rounded-md border border-neutral-200 bg-neutral-50 pl-8 pr-2.5 text-xs text-neutral-900 placeholder:text-neutral-400 transition-colors focus:border-neutral-400 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:placeholder:text-neutral-500 dark:focus:border-neutral-600 dark:focus:bg-neutral-900"
               />
             </div>
 

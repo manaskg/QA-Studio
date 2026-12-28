@@ -33,6 +33,7 @@ function saveRecentIsoDate(isoDate: string) {
 
 export function DobCard({ onCopied }: DobCardProps) {
   const [format, setFormat] = useState<DobFormat>('DDMMYYYY');
+  const [tick, setTick] = useState(0);
   const [result, setResult] = useState<DobResult>(() => {
     const initial = generateDob('major', {
       format: 'DDMMYYYY',
@@ -49,6 +50,7 @@ export function DobCard({ onCopied }: DobCardProps) {
     });
     saveRecentIsoDate(next.isoDate);
     setResult(next);
+    setTick((t) => t + 1);
   };
 
   const handleFormatChange = (nextFormat: DobFormat) => {
@@ -63,7 +65,7 @@ export function DobCard({ onCopied }: DobCardProps) {
   };
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="anim-enter anim-delay-1 card-surface rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
           Date of Birth
@@ -97,10 +99,16 @@ export function DobCard({ onCopied }: DobCardProps) {
 
       <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-950">
         <div className="flex items-baseline gap-2.5">
-          <span className="font-mono text-base font-semibold tracking-wider text-neutral-950 dark:text-neutral-50">
+          <span
+            key={`${tick}-${result.formatted}`}
+            className="anim-value font-mono text-base font-semibold tracking-wider text-neutral-950 dark:text-neutral-50"
+          >
             {result.formatted}
           </span>
-          <span className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+          <span
+            key={`age-${tick}`}
+            className="anim-value text-[11px] font-medium text-neutral-400 dark:text-neutral-500"
+          >
             {result.ageYears}y
           </span>
         </div>

@@ -60,7 +60,7 @@ export function AuthScreen({ isDark, onToggleTheme }: AuthScreenProps) {
         {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
 
-      <div className="w-full max-w-sm">
+      <div className="anim-enter w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900">
             <ShieldCheck className="h-4 w-4" />
@@ -153,7 +153,7 @@ export function AuthScreen({ isDark, onToggleTheme }: AuthScreenProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-1 inline-flex h-9 w-full items-center justify-center rounded-lg bg-neutral-900 text-xs font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
+                  className="pressable mt-1 inline-flex h-9 w-full items-center justify-center rounded-lg bg-neutral-900 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
                 >
                   {loading
                     ? 'Please wait...'

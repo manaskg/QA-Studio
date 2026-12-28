@@ -86,10 +86,10 @@ export function CopyButton({
       disabled={disabled || !value}
       title={copied ? 'Copied' : 'Copy'}
       aria-label={copied ? 'Copied' : label ?? 'Copy'}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses}`}
+      className={`pressable inline-flex shrink-0 items-center justify-center rounded-md border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${sizeClasses} ${variantClasses}`}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5" />
+        <Check className="anim-check h-3.5 w-3.5" />
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}

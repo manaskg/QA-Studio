@@ -29,7 +29,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
+            className="anim-toast pointer-events-auto flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3 py-2 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
           >
             <Icon className={`h-3.5 w-3.5 shrink-0 ${accentClass}`} />
             <span className="text-xs font-medium text-neutral-900 dark:text-neutral-100">

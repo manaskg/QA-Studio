@@ -9,9 +9,10 @@ interface BankAccountCardProps {
 
 export function BankAccountCard({ onCopied }: BankAccountCardProps) {
   const [accountNumber, setAccountNumber] = useState(() => generateBankAccount16());
+  const [tick, setTick] = useState(0);
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="anim-enter anim-delay-4 card-surface rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
           Bank Account
@@ -19,16 +20,25 @@ export function BankAccountCard({ onCopied }: BankAccountCardProps) {
 
         <button
           type="button"
-          onClick={() => setAccountNumber(generateBankAccount16())}
+          onClick={() => {
+            setAccountNumber(generateBankAccount16());
+            setTick((t) => t + 1);
+          }}
           aria-label="Generate bank account"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 cursor-pointer"
+          className="pressable inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100 cursor-pointer"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw
+            key={tick}
+            className={`h-3.5 w-3.5 ${tick > 0 ? 'anim-spin-once' : ''}`}
+          />
         </button>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-950">
-        <span className="font-mono text-[15px] font-semibold tracking-wider text-neutral-950 dark:text-neutral-50">
+        <span
+          key={`${tick}-${accountNumber}`}
+          className="anim-value font-mono text-[15px] font-semibold tracking-wider text-neutral-950 dark:text-neutral-50"
+        >
           {accountNumber}
         </span>
         <CopyButton

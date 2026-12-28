@@ -46,7 +46,7 @@ export function QuickBundleBar({ onReservePan, onCopied }: QuickBundleBarProps) 
     : '';
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="anim-enter card-surface rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
           Bundle
@@ -74,7 +74,7 @@ export function QuickBundleBar({ onReservePan, onCopied }: QuickBundleBarProps) 
             type="button"
             onClick={handleGenerate}
             disabled={loading}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
+            className="pressable inline-flex h-7 items-center gap-1.5 rounded-md bg-neutral-900 px-3 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -96,7 +96,10 @@ export function QuickBundleBar({ onReservePan, onCopied }: QuickBundleBarProps) 
       </div>
 
       {bundle && (
-        <div className="mt-3 grid grid-cols-1 gap-2 border-t border-neutral-100 pt-3 sm:grid-cols-2 lg:grid-cols-5 dark:border-neutral-800">
+        <div
+          key={bundle.pan?.id ?? bundle.phone}
+          className="anim-row mt-3 grid grid-cols-1 gap-2 border-t border-neutral-100 pt-3 sm:grid-cols-2 lg:grid-cols-5 dark:border-neutral-800"
+        >
           {[
             { label: 'PAN', value: bundle.pan?.pan_number ?? '' },
             { label: 'DOB', value: bundle.dob.formatted },
