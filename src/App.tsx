@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
 import { Header } from './components/layout/Header';
@@ -38,6 +38,8 @@ export function App() {
   const [loadError, setLoadError] = useState(false);
   const [generatingPan, setGeneratingPan] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const loadedUserIdRef = useRef<string | null>(null);
+  const userId = session?.user?.id ?? null;
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -68,8 +70,14 @@ export function App() {
       setAuthReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'SIGNED_OUT') {
+        setSession(null);
+      } else if (nextSession) {
+        setSession((prev) =>
+          prev?.user?.id === nextSession.user.id ? prev : nextSession
+        );
+      }
       setAuthReady(true);
     });
 
@@ -78,26 +86,35 @@ export function App() {
     };
   }, []);
 
-  const loadHistory = useCallback(async () => {
-    if (!session) {
+  const loadHistory = useCallback(async (options?: { silent?: boolean }) => {
+    if (!userId) {
+      loadedUserIdRef.current = null;
       setHistory([]);
       setActivePan(null);
       setLoadError(false);
       return;
     }
 
-    setLoadingHistory(true);
+    const showSpinner = !options?.silent && loadedUserIdRef.current !== userId;
+    if (showSpinner) {
+      setLoadingHistory(true);
+    }
     setLoadError(false);
     try {
       const rows = await fetchMyPanHistory();
+      loadedUserIdRef.current = userId;
       setHistory(rows);
       setActivePan((prev) => prev ?? rows[0] ?? null);
     } catch {
-      setLoadError(true);
+      if (loadedUserIdRef.current !== userId) {
+        setLoadError(true);
+      }
     } finally {
-      setLoadingHistory(false);
+      if (showSpinner) {
+        setLoadingHistory(false);
+      }
     }
-  }, [session]);
+  }, [userId]);
 
   useEffect(() => {
     loadHistory();
@@ -230,7 +247,7 @@ export function App() {
               loadingHistory={loadingHistory}
               loadError={loadError}
               generating={generatingPan}
-              onRetryLoad={loadHistory}
+              onRetryLoad={() => loadHistory()}
               onGeneratePan={handleGeneratePanOnly}
               onUpdateNote={handleUpdateNote}
               onArchivePan={handleArchivePan}

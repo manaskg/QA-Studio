@@ -369,7 +369,7 @@ export function PanSection({
           </div>
         </div>
 
-        <div className="max-h-[420px] overflow-y-auto">
+        <div className="custom-scrollbar max-h-[420px] overflow-y-auto">
           {loadingHistory ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="h-4 w-4 animate-spin text-neutral-400" />

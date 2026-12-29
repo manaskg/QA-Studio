@@ -23,7 +23,7 @@ export function QuickBundleBar({ onReservePan, onCopied }: QuickBundleBarProps) 
     setLoading(true);
     try {
       const pan = await onReservePan(undefined, '');
-      const dob = generateDob(category, { format: 'DDMMYYYY' });
+      const dob = generateDob(category, { format: 'DD-MM-YYYY' });
       const phone = generateSyntheticIndianPhone('any');
       const email = generateTestEmail('example.com');
       const bankAccount = generateBankAccount16();

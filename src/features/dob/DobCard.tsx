@@ -32,11 +32,11 @@ function saveRecentIsoDate(isoDate: string) {
 }
 
 export function DobCard({ onCopied }: DobCardProps) {
-  const [format, setFormat] = useState<DobFormat>('DDMMYYYY');
+  const [format, setFormat] = useState<DobFormat>('DD-MM-YYYY');
   const [tick, setTick] = useState(0);
   const [result, setResult] = useState<DobResult>(() => {
     const initial = generateDob('major', {
-      format: 'DDMMYYYY',
+      format: 'DD-MM-YYYY',
       excludeIsoDates: loadRecentIsoDates(),
     });
     saveRecentIsoDate(initial.isoDate);

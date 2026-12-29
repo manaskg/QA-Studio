@@ -100,7 +100,7 @@ export interface GenerateDobOptions {
  * avoiding dates in `excludeIsoDates` for per-user non-repeat behavior.
  */
 export function generateDob(category: DobCategory, options: GenerateDobOptions = {}): DobResult {
-  const format = options.format ?? 'DDMMYYYY';
+  const format = options.format ?? 'DD-MM-YYYY';
   const ref = options.referenceDate ?? new Date();
   const today = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
 

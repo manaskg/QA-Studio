@@ -47,10 +47,10 @@ describe('Indian PAN generator & validator', () => {
 describe('Major / Minor DOB generator & validator', () => {
   const fixedToday = new Date(2026, 11, 29); // Dec 29, 2026
 
-  it('generates Major DOBs >= 18 years old in DDMMYYYY by default', () => {
+  it('generates Major DOBs >= 18 years old in DD-MM-YYYY by default', () => {
     for (let i = 0; i < 100; i += 1) {
       const result = generateDob('major', { referenceDate: fixedToday });
-      expect(result.formatted).toMatch(/^\d{8}$/);
+      expect(result.formatted).toMatch(/^\d{2}-\d{2}-\d{4}$/);
       expect(result.ageYears).toBeGreaterThanOrEqual(18);
       expect(result.category).toBe('major');
     }
@@ -59,7 +59,7 @@ describe('Major / Minor DOB generator & validator', () => {
   it('generates Minor DOBs strictly < 18 years old', () => {
     for (let i = 0; i < 100; i += 1) {
       const result = generateDob('minor', { referenceDate: fixedToday });
-      expect(result.formatted).toMatch(/^\d{8}$/);
+      expect(result.formatted).toMatch(/^\d{2}-\d{2}-\d{4}$/);
       expect(result.ageYears).toBeLessThan(18);
       expect(result.ageYears).toBeGreaterThanOrEqual(0);
       expect(result.category).toBe('minor');
